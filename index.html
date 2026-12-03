@@ -101,7 +101,18 @@ canvas.pv{width:100%;height:auto;border-radius:10px;border:2px solid var(--ink);
 .hic{display:inline-grid;place-items:center;flex:none;width:clamp(48px,8vw,68px);height:clamp(48px,8vw,68px);border:2.5px solid var(--ink);border-radius:18px;background:var(--sign);box-shadow:4px 4px 0 var(--ink)}
 .hic svg{width:55%;height:55%}
 .thead h2:after{display:none}
-</style></head><body><header class="top"><div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="3.5"/><path d="M11 12h10M17 12v4M21 12v3"/></svg></div><div><h1 id="brand">Rental Toolkit</h1><p>Agreements, signatures, reminders and ads</p></div><button class="back" id="backBtn" hidden>← All tools</button></header>
+
+/* back bar */
+#subBar{max-width:1040px;margin:0 auto;padding:14px 20px 0;display:flex;align-items:center;gap:12px;font:700 15px var(--body)}
+#subBar[hidden]{display:none}
+#backArrow{width:56px;height:56px;border-radius:50%;border:2.5px solid var(--ink);background:var(--sign);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+#backArrow svg{width:28px;height:28px}
+#backArrow:hover{background:#fff}#backArrow:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.thead{padding-top:18px}
+#tool-app{top:calc(var(--hh) + 84px)}
+@media(max-width:520px){#subBar{padding:12px 16px 0}.top .back{display:none}}
+</style></head><body><header class="top"><div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="3.5"/><path d="M11 12h10M17 12v4M21 12v3"/></svg></div><div><h1 id="brand">Rental Toolkit</h1><p>Agreements, signatures, reminders and ads</p></div><button class="back" id="backBtn" hidden>⌂ Home</button></header>
+<div id="subBar" hidden><button id="backArrow" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><span>Home</span></div>
 <div class="wrap"><section id="home"></section>
 <section class="tool" id="tool-sign" hidden><div class="thead"></div><div class="body"></div></section>
 <section class="tool" id="tool-remind" hidden><div class="thead"></div><div class="body"></div></section>
@@ -497,9 +508,9 @@ function route(){
   const k=(location.hash||'').replace('#','').split('?')[0]; if(k==='studio'){ location.hash='#ad'; return; } const t=TOOLS[k];
   $$('.tool').forEach(s=>s.hidden=true);
   const fb=$('#agFill'); if(fb) fb.hidden=!(t&&t.app==='agreement');
-  if(t&&t.app){ $('#home').hidden=true; $('#backBtn').hidden=false; $('#tool-app').hidden=false; document.title=t.t+' – Rental Toolkit'; openApp(t.app); return; }
-  if(!t){ $('#home').hidden=false; $('#backBtn').hidden=true; document.title='Rental Toolkit'; return; }
-  $('#home').hidden=true; $('#backBtn').hidden=false; const sec=$('#tool-'+k); sec.hidden=false; document.title=t.t+' – Rental Toolkit';
+  if(t&&t.app){ $('#home').hidden=true; $('#backBtn').hidden=false; $('#subBar').hidden=false; $('#tool-app').hidden=false; document.title=t.t+' – Rental Toolkit'; openApp(t.app); return; }
+  if(!t){ $('#home').hidden=false; $('#backBtn').hidden=true; $('#subBar').hidden=true; document.title='Rental Toolkit'; return; }
+  $('#home').hidden=true; $('#backBtn').hidden=false; $('#subBar').hidden=false; const sec=$('#tool-'+k); sec.hidden=false; document.title=t.t+' – Rental Toolkit';
   if(t.studio){ const S=TOOLS.studio; $('.thead',sec).innerHTML='<h2 style="margin:6px 0 4px;font:800 28px/1.15 Inter,system-ui,sans-serif"><span class="hic">'+ICONS.studio+'</span>'+S.t+'</h2><p class="mut" style="margin:0 0 12px">'+S.d+'</p><div class="chips" style="margin:0 0 12px">'+STUDIO.map(x=>'<a class="chip'+(x[0]===k?' on':'')+'" href="#'+x[0]+'" style="text-decoration:none;padding:9px 14px;font-weight:600">'+x[1]+' '+x[2]+'</a>').join('')+'</div><p class="mut" style="margin:0 0 10px">'+t.d+'</p>'; }
   else $('.thead',sec).innerHTML='<h2 style="margin:6px 0 4px;font:800 28px/1.15 Inter,system-ui,sans-serif"><span class="hic">'+(ICONS[k]||'')+'</span>'+t.t+'</h2><p class="mut" style="margin:0 0 12px">'+t.d+'</p>';
   const sb=document.createElement('button'); sb.className='btn'; sb.textContent='▶ Try with sample data'; sb.style.cssText='margin:0 0 12px'; sb.onclick=async()=>{ try{ await window[t.sample](); }catch(e){ console.error(e); toast(e.message||'Sample failed'); } }; $('.thead',sec).appendChild(sb);
@@ -513,7 +524,7 @@ function openApp(mode){
   else go();
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('DOMContentLoaded',()=>{ $('#home').innerHTML=homeHTML(); $('#backBtn').onclick=()=>{ location.hash=''; }; $('#brand').onclick=()=>{ location.hash=''; route(); }; route(); });
+document.addEventListener('DOMContentLoaded',()=>{ $('#home').innerHTML=homeHTML(); $('#backBtn').onclick=$('#backArrow').onclick=()=>{ location.hash=''; }; $('#brand').onclick=()=>{ location.hash=''; route(); }; route(); });
 
 /* ---------- sample data ---------- */
 function sampleHouseImg(){ const c=document.createElement('canvas'); c.width=1200; c.height=800; const x=c.getContext('2d'); const g=x.createLinearGradient(0,0,0,800); g.addColorStop(0,'#7fb8ea'); g.addColorStop(.62,'#d9ecfb'); g.addColorStop(.62,'#8fcf7a'); g.addColorStop(1,'#5aa35a'); x.fillStyle=g; x.fillRect(0,0,1200,800);
